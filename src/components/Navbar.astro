@@ -1,0 +1,175 @@
+---
+import { BRAND } from '../config/brand.js';
+---
+
+<header class="sticky top-0 z-40 bg-[#F8F9FA]/95 dark:bg-[#111111]/95 backdrop-blur-md border-b border-neutral-200/80 dark:border-white/10 transition-colors duration-300">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <!-- Barra de navegación escritorio (>= 768px) intacta -->
+    <nav
+      aria-label="Navegación principal"
+      class="hidden md:flex items-center justify-center gap-2 py-3"
+    >
+      {BRAND.navLinks.map((link) => (
+        <a
+          href={link.href}
+          class="px-4 py-1.5 text-[13px] font-medium uppercase tracking-[0.12em] text-[#1F2937] dark:text-neutral-200 rounded-sm hover:bg-[#111111] hover:text-white dark:hover:bg-[#84CC16] dark:hover:text-[#111111] transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#84CC16]"
+        >
+          {link.label}
+        </a>
+      ))}
+    </nav>
+
+    <!-- Barra compacta móvil (< 768px): marca a la izquierda + hamburguesa a la derecha -->
+    <div class="flex md:hidden items-center justify-between h-13">
+      <a
+        href="#top"
+        aria-label={`Ir al inicio de ${BRAND.name}`}
+        class="inline-flex items-center py-1 font-display text-sm font-bold tracking-[0.12em] text-[#111111] dark:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#84CC16] rounded-sm transition-colors"
+      >
+        {/* Opción A: Texto RAFA | SPORT (activa ahora) */}
+        RAFA <span class="text-[#84CC16] font-light mx-1">|</span> <span class="font-medium">SPORT</span>
+
+        {/* Opción B: Solo isotipo verde lima (descomenta esta y comenta el texto de arriba para comparar)
+        <img
+          src={BRAND.logoMarkLimePath}
+          alt={`Logo ${BRAND.name}`}
+          width="38"
+          height="28"
+          class="h-7 w-auto object-contain"
+          loading="eager"
+        />
+        */}
+      </a>
+
+      <button
+        type="button"
+        data-mobile-menu-toggle
+        aria-expanded="false"
+        aria-controls="mobile-nav-panel"
+        aria-label="Abrir menú de navegación"
+        class="group relative w-10 h-10 -mr-2 inline-flex items-center justify-center text-[#111111] dark:text-white cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#84CC16] rounded-sm"
+      >
+        <span class="relative w-5 h-4 flex flex-col justify-between" aria-hidden="true">
+          <span
+            data-bar-top
+            class="block w-5 h-[1.8px] bg-current rounded-full origin-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          />
+          <span
+            data-bar-mid
+            class="block w-5 h-[1.8px] bg-current rounded-full transition-all duration-200 ease-out"
+          />
+          <span
+            data-bar-bot
+            class="block w-3.5 ml-auto h-[1.8px] bg-current rounded-full origin-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          />
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Menú desplegable desde arriba con transparencia refinada (glassmorphism) y sin números -->
+  <div
+    id="mobile-nav-panel"
+    data-mobile-menu-panel
+    aria-hidden="true"
+    class="md:hidden absolute inset-x-0 top-full z-40 grid grid-rows-[0fr] opacity-0 pointer-events-none transition-[grid-template-rows,opacity] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)]"
+  >
+    <div class="overflow-hidden">
+      <nav
+        aria-label="Menú móvil"
+        class="bg-[#111111]/72 backdrop-blur-xl text-white border-b border-white/15 shadow-2xl"
+      >
+        <div class="max-w-7xl mx-auto px-6 py-4 divide-y divide-white/10">
+          {BRAND.navLinks.map((link, idx) => (
+            <a
+              href={link.href}
+              data-mobile-nav-link
+              style={`transition-delay: ${idx * 35}ms;`}
+              class="flex items-center justify-between py-3.5 opacity-0 -translate-y-1.5 transition-[opacity,transform,color] duration-300 ease-out group"
+            >
+              <span class="font-display text-sm font-medium uppercase tracking-[0.16em] text-white/95 group-active:text-[#84CC16] transition-colors">
+                {link.label}
+              </span>
+              <span class="w-4 h-px bg-white/25 group-active:bg-[#84CC16] group-active:w-6 transition-all duration-200" aria-hidden="true" />
+            </a>
+          ))}
+        </div>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<!-- Fondo sutil desenfocado al abrir el menú móvil -->
+<div
+  data-mobile-menu-backdrop
+  class="md:hidden fixed inset-0 z-30 bg-black/30 backdrop-blur-[2px] opacity-0 pointer-events-none transition-opacity duration-300"
+  aria-hidden="true"
+/>
+
+<script>
+  const toggleBtn = document.querySelector<HTMLButtonElement>('[data-mobile-menu-toggle]');
+  const menuPanel = document.querySelector<HTMLElement>('[data-mobile-menu-panel]');
+  const backdrop = document.querySelector<HTMLElement>('[data-mobile-menu-backdrop]');
+  const barTop = document.querySelector<HTMLElement>('[data-bar-top]');
+  const barMid = document.querySelector<HTMLElement>('[data-bar-mid]');
+  const barBot = document.querySelector<HTMLElement>('[data-bar-bot]');
+  const mobileLinks = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>('[data-mobile-nav-link]')
+  );
+
+  const setMenuState = (isOpen: boolean) => {
+    if (!toggleBtn || !menuPanel) return;
+
+    toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    toggleBtn.setAttribute(
+      'aria-label',
+      isOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'
+    );
+    menuPanel.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+
+    // Cortina suave (grid-rows 0fr <-> 1fr)
+    menuPanel.classList.toggle('grid-rows-[1fr]', isOpen);
+    menuPanel.classList.toggle('grid-rows-[0fr]', !isOpen);
+    menuPanel.classList.toggle('opacity-100', isOpen);
+    menuPanel.classList.toggle('opacity-0', !isOpen);
+    menuPanel.classList.toggle('pointer-events-none', !isOpen);
+
+    // Backdrop traslúcido
+    backdrop?.classList.toggle('opacity-100', isOpen);
+    backdrop?.classList.toggle('opacity-0', !isOpen);
+    backdrop?.classList.toggle('pointer-events-none', !isOpen);
+
+    // Morphing de 3 barras a X elegante
+    barTop?.classList.toggle('translate-y-[7px]', isOpen);
+    barTop?.classList.toggle('rotate-45', isOpen);
+    barMid?.classList.toggle('opacity-0', isOpen);
+    barMid?.classList.toggle('scale-x-0', isOpen);
+    barBot?.classList.toggle('w-5', isOpen);
+    barBot?.classList.toggle('w-3.5', !isOpen);
+    barBot?.classList.toggle('-translate-y-[7px]', isOpen);
+    barBot?.classList.toggle('-rotate-45', isOpen);
+
+    // Cascada elegante de los enlaces
+    mobileLinks.forEach((link) => {
+      link.classList.toggle('opacity-100', isOpen);
+      link.classList.toggle('opacity-0', !isOpen);
+      link.classList.toggle('translate-y-0', isOpen);
+      link.classList.toggle('-translate-y-1.5', !isOpen);
+    });
+  };
+
+  toggleBtn?.addEventListener('click', () => {
+    const currentlyOpen = toggleBtn.getAttribute('aria-expanded') === 'true';
+    setMenuState(!currentlyOpen);
+  });
+
+  backdrop?.addEventListener('click', () => setMenuState(false));
+
+  mobileLinks.forEach((link) => {
+    link.addEventListener('click', () => setMenuState(false));
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') setMenuState(false);
+  });
+</script>

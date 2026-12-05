@@ -1,0 +1,49 @@
+---
+import { BRAND } from '../config/brand.js';
+---
+
+<section
+  aria-label="Portada del catálogo RAFA | SPORT"
+  class="relative min-h-[58svh] sm:min-h-[62svh] flex items-center justify-center bg-[#111111] text-white editorial-grid border-b border-neutral-800 overflow-hidden"
+>
+  <div class="w-full max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 py-12 sm:py-16">
+    <!-- Portada centrada: Logo oficial arriba del título grande RAFA | SPORT -->
+    <div class="flex flex-col items-center text-center max-w-2xl mx-auto">
+      <img
+        src={BRAND.logoMarkWhitePath}
+        alt={`Logotipo oficial ${BRAND.name}`}
+        width="160"
+        height="120"
+        class="rafa-logo-motion w-24 sm:w-28 md:w-32 h-auto object-contain mb-3.5"
+        loading="eager"
+      />
+
+      <h1 class="font-display text-[2.1rem] sm:text-5xl md:text-6xl font-bold tracking-[0.08em] sm:tracking-[0.1em] text-white leading-none whitespace-nowrap">
+        RAFA <span class="text-[#84CC16] font-light mx-0.5">|</span> <span class="font-medium">SPORT</span>
+      </h1>
+
+      <div class="w-24 sm:w-32 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent my-4" aria-hidden="true" />
+
+      <p class="font-display text-base sm:text-xl text-neutral-100 font-medium tracking-tight px-2">
+        {BRAND.heroTagline}
+      </p>
+
+      <p class="text-sm sm:text-base text-neutral-400 max-w-md sm:max-w-lg leading-relaxed mt-2.5 px-1">
+        Explora nuestras prendas deportivas y realiza tu pedido directo por WhatsApp en un solo toque.
+      </p>
+
+      <!-- Acción principal centrada (táctil en móvil) -->
+      <div class="mt-7 w-full sm:w-auto flex justify-center">
+        <a
+          href="#catalogo"
+          class="w-full max-w-[260px] sm:w-auto sm:max-w-none min-h-[48px] inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-[#84CC16] text-[#111111] font-display font-bold text-xs sm:text-sm uppercase tracking-[0.1em] rounded-sm hover:bg-white active:scale-[0.98] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        >
+          <span>Ver prendas</span>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m0 0-6-6m6 6 6-6" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

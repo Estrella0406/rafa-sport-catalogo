@@ -1,0 +1,70 @@
+---
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  aria-label="Cambiar entre modo claro y modo oscuro"
+  aria-pressed="false"
+  title="Cambiar tema"
+  class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-[#111111] text-[#84CC16] dark:bg-[#84CC16] dark:text-[#111111] shadow-lg shadow-black/25 ring-2 ring-white/85 dark:ring-[#111111] flex items-center justify-center hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-[#84CC16]"
+>
+  <!-- Luna (visible en modo claro para activar oscuro) -->
+  <svg
+    class="w-5 h-5 dark:hidden"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    aria-hidden="true"
+  >
+    <path
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"
+    />
+  </svg>
+
+  <!-- Sol (visible en modo oscuro para volver a claro) -->
+  <svg
+    class="w-5 h-5 hidden dark:block"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.2"
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="12" r="4" />
+    <path
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
+    />
+  </svg>
+</button>
+
+<script>
+  const themeBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+
+  const syncAria = () => {
+    const isDark = document.documentElement.classList.contains('dark');
+    themeBtn?.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+    themeBtn?.setAttribute(
+      'aria-label',
+      isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'
+    );
+  };
+
+  syncAria();
+
+  themeBtn?.addEventListener('click', () => {
+    const isDark = document.documentElement.classList.toggle('dark');
+    try {
+      window.localStorage.setItem('rafa-theme', isDark ? 'dark' : 'light');
+    } catch {
+      // Ignora si el almacenamiento local está bloqueado
+    }
+    syncAria();
+  });
+</script>
+

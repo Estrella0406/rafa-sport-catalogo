@@ -1,0 +1,103 @@
+---
+const steps = [
+  {
+    number: '01',
+    title: 'Explora el catálogo',
+    description:
+      'Revisa nuestras categorías deportivas, desliza cada prenda y elige el modelo que mejor se adapte a tu entrenamiento o día a día.',
+  },
+  {
+    number: '02',
+    title: 'Pide por WhatsApp',
+    description:
+      'Toca "Pedir por WhatsApp" en la prenda que te guste. Se abrirá el chat directo con el nombre y precio para confirmar tu talla al instante.',
+  },
+  {
+    number: '03',
+    title: 'Coordina tu pago',
+    description:
+      'Acuerda el pago de forma rápida y segura directamente con nosotros (Pago Móvil, transferencia o divisas) con atención personalizada.',
+  },
+  {
+    number: '04',
+    title: 'Recibe o envía gratis',
+    description:
+      'Coordinamos entrega en Barquisimeto o despachamos a toda Venezuela por encomienda nacional, con opción de envío gratis en pedidos aplicables.',
+  },
+];
+---
+
+<section
+  id="nosotros"
+  aria-label="Nosotros y proceso de compra"
+  class="bg-white dark:bg-[#111111] border-t border-neutral-200 dark:border-white/10 py-10 sm:py-16 scroll-mt-14 overflow-x-clip transition-colors duration-300"
+>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <!-- Encabezado editorial -->
+    <div class="max-w-2xl mb-7 sm:mb-12 reveal reveal-up">
+      <p class="text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-[#84CC16] font-semibold">
+        Nosotros · Cómo Comprar
+      </p>
+      <h2 class="font-display text-2xl sm:text-4xl font-bold text-[#111111] dark:text-white tracking-tight mt-1.5 leading-tight">
+        Comprar en RAFA | SPORT es rápido y directo
+      </h2>
+      <p class="text-[13px] sm:text-base text-[#1F2937]/80 dark:text-neutral-300 leading-relaxed mt-2.5 sm:mt-3">
+        Somos una tienda deportiva en Barquisimeto enfocada en ofrecer <strong class="text-[#111111] dark:text-white">calidad y precio</strong> sin complicaciones: eliges tu prenda aquí, confirmas tu talla por WhatsApp y la recibes donde estés en Venezuela.
+      </p>
+    </div>
+
+    <!-- 4 pasos del proceso de compra (entran alternando izquierda/derecha al subir y bajar) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
+      {steps.map((step, idx) => {
+        const directionClass = idx % 2 === 0 ? 'reveal-left' : 'reveal-right';
+        const delayClass = idx === 1 ? 'delay-100' : idx === 2 ? 'delay-100' : idx === 3 ? 'delay-200' : '';
+        return (
+          <article
+            class:list={[
+              'flex flex-col justify-between p-4 sm:p-6 bg-[#F8F9FA] dark:bg-[#18181B] border border-neutral-200/90 dark:border-white/10 rounded-sm hover:border-[#111111] dark:hover:border-[#84CC16]/60 transition-colors duration-200 reveal',
+              directionClass,
+              delayClass,
+            ]}
+          >
+            <div>
+              <div class="flex items-center justify-between mb-3 sm:mb-4">
+                <span class="font-mono text-xs font-bold tracking-widest px-2.5 py-1 bg-[#111111] text-[#84CC16] dark:bg-[#84CC16] dark:text-[#111111] rounded-xs">
+                  {step.number}
+                </span>
+                <span class="w-8 h-px bg-neutral-300 dark:bg-white/15" aria-hidden="true" />
+              </div>
+              <h3 class="font-display text-[15px] sm:text-lg font-bold text-[#111111] dark:text-white">
+                {step.title}
+              </h3>
+              <p class="text-xs sm:text-sm text-[#1F2937]/80 dark:text-neutral-400 leading-relaxed mt-1.5 sm:mt-2">
+                {step.description}
+              </p>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+
+    <!-- Franja de garantías clave -->
+    <div class="mt-6 sm:mt-8 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 p-4 sm:p-5 bg-[#111111] dark:bg-[#18181B] dark:border dark:border-white/10 text-white rounded-sm reveal reveal-up delay-100">
+      <div class="flex items-center gap-3">
+        <span class="w-2 h-2 rounded-full bg-[#84CC16] shrink-0" aria-hidden="true" />
+        <p class="text-xs sm:text-sm text-neutral-200">
+          <strong class="text-white">Envíos a nivel nacional</strong> desde Barquisimeto
+        </p>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="w-2 h-2 rounded-full bg-[#84CC16] shrink-0" aria-hidden="true" />
+        <p class="text-xs sm:text-sm text-neutral-200">
+          <strong class="text-white">Atención directa</strong> para confirmar tallas y stock
+        </p>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="w-2 h-2 rounded-full bg-[#84CC16] shrink-0" aria-hidden="true" />
+        <p class="text-xs sm:text-sm text-neutral-200">
+          <strong class="text-white">Calidad y precio</strong> en cada prenda deportiva
+        </p>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,112 @@
+---
+import '../styles/global.css';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import { BRAND } from '../config/brand.js';
+import { getSiteUrl } from '../lib/sanity.js';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  ogUrl?: string;
+  ogImageWidth?: number;
+  ogImageHeight?: number;
+}
+
+const siteUrl = getSiteUrl();
+
+const {
+  title = `${BRAND.name} · Catálogo Deportivo Oficial`,
+  description = `${BRAND.name} — ${BRAND.slogan}. Catálogo digital de ropa deportiva en Barquisimeto, Estado Lara, con envíos a nivel nacional. Pedidos directos por WhatsApp.`,
+  ogImage = BRAND.logoPath,
+  ogUrl = siteUrl || undefined,
+  ogImageWidth = 800,
+  ogImageHeight = 800,
+} = Astro.props;
+
+const resolvedOgImage = ogImage.startsWith('http')
+  ? ogImage
+  : siteUrl
+    ? `${siteUrl}${ogImage.startsWith('/') ? '' : '/'}${ogImage}`
+    : ogImage;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#111111" />
+
+    <!-- Open Graph / WhatsApp Preview -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={BRAND.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={resolvedOgImage} />
+    <meta property="og:image:secure_url" content={resolvedOgImage} />
+    <meta property="og:image:width" content={String(ogImageWidth)} />
+    <meta property="og:image:height" content={String(ogImageHeight)} />
+    {ogUrl && <meta property="og:url" content={ogUrl} />}
+    <meta property="og:locale" content="es_VE" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={resolvedOgImage} />
+
+    <!-- Favicon oficial con logo verde lima -->
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Restaura preferencia claro/oscuro antes de pintar para evitar parpadeos -->
+    <script is:inline>
+      try {
+        const saved = localStorage.getItem('rafa-theme');
+        if (saved === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    </script>
+
+    <title>{title}</title>
+  </head>
+  <body id="top" class="min-h-screen flex flex-col bg-[#F8F9FA] dark:bg-[#0B0B0C] text-[#1F2937] dark:text-neutral-200 selection:bg-[#84CC16] selection:text-[#111111]">
+    <slot />
+    <ThemeToggle />
+
+    <script>
+      const revealEls = Array.from(document.querySelectorAll<HTMLElement>('.reveal'));
+
+      if (revealEls.length > 0) {
+        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (prefersReduced || !('IntersectionObserver' in window)) {
+          revealEls.forEach((el) => el.classList.add('in-view'));
+        } else {
+          const observer = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add('in-view');
+                } else {
+                  entry.target.classList.remove('in-view');
+                }
+              });
+            },
+            { threshold: 0.12 }
+          );
+
+          revealEls.forEach((el) => observer.observe(el));
+        }
+      }
+    </script>
+  </body>
+</html>
