@@ -20,6 +20,7 @@ const { prenda, pageIndex } = Astro.props;
 const siteUrl = getSiteUrl();
 const isDisponible = prenda.disponible !== false;
 const precioFormateado = formatPrecio(prenda.precio);
+const prendaDetailUrl = `/prenda/${encodeURIComponent(prenda._id)}`;
 const whatsappUrl = buildPrendaWhatsAppUrl(
   {
     _id: prenda._id,
@@ -37,8 +38,12 @@ const folio = String(pageIndex + 1).padStart(2, '0');
   data-disponible={isDisponible ? 'true' : 'false'}
 >
   <article class="group flex flex-col h-full bg-white dark:bg-[#161618] border border-neutral-200/90 dark:border-white/10 rounded-sm overflow-hidden transition-colors duration-300 hover:border-[#111111] dark:hover:border-[#84CC16]/60">
-    <!-- Imagen protagonista 3:4 (~70% de la tarjeta) -->
-    <div class="relative aspect-[3/4] w-full bg-[#EFEFEF] dark:bg-[#1E1E22] overflow-hidden">
+    <!-- Imagen protagonista 3:4 clicable hacia la ficha de la prenda -->
+    <a
+      href={prendaDetailUrl}
+      aria-label={`Ver detalles de ${prenda.nombre}`}
+      class="relative block aspect-[3/4] w-full bg-[#EFEFEF] dark:bg-[#1E1E22] overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#84CC16]"
+    >
       <img
         src={prenda.imagenUrl}
         alt={`${prenda.nombre} — RAFA | SPORT`}
@@ -76,14 +81,19 @@ const folio = String(pageIndex + 1).padStart(2, '0');
       >
         P.{folio}
       </span>
-    </div>
+    </a>
 
     <!-- Cuerpo inferior de la página/tarjeta (~30%) -->
     <div class="flex flex-col flex-1 justify-between p-3.5 sm:p-5 gap-3.5 sm:gap-4">
       <div class="space-y-1.5 sm:space-y-2">
         <div class="flex items-start justify-between gap-2.5 sm:gap-3">
           <h3 class="font-display text-[15px] sm:text-[17px] font-semibold text-[#111111] dark:text-white leading-snug">
-            {prenda.nombre}
+            <a
+              href={prendaDetailUrl}
+              class="hover:text-[#84CC16] transition-colors focus:outline-none focus-visible:underline"
+            >
+              {prenda.nombre}
+            </a>
           </h3>
           <p
             class:list={[
