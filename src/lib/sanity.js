@@ -70,7 +70,7 @@ const PRENDAS_QUERY = `*[_type == "prenda" && defined(nombre) && defined(precio)
   nombre,
   precio,
   descripcion,
-  "categoria": coalesce(categoria->nombre, "Sin categoría"),
+  "categoria": coalesce(categoria->nombre, categoria, "Sin categoría"),
   imagen,
   galeria[]{
     asset,
