@@ -62,10 +62,14 @@ export const prenda = defineType({
     }),
     defineField({
       name: 'galeria',
-      title: 'Fotos adicionales (otros colores o ángulos)',
+      title: 'Fotos adicionales (máximo 4 · 5 en total con la principal)',
       type: 'array',
       description:
-        'Opcional. Sube aquí fotos extra de otros colores o vistas de esta misma prenda.',
+        'Opcional. Sube hasta 4 fotos extra de otros colores o ángulos (máximo 5 fotos en total por prenda).',
+      validation: (Rule) =>
+        Rule.max(4).error(
+          'Puedes subir máximo 4 fotos adicionales (5 fotos en total contando la foto principal).'
+        ),
       of: [
         {
           type: 'image',

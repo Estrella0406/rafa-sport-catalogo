@@ -140,6 +140,7 @@ export async function getPrendas() {
       const extraPhotos = Array.isArray(item.galeria)
         ? item.galeria
             .filter((img) => img && img.asset)
+            .slice(0, 4)
             .map((img) => ({
               url: urlFor(img)?.auto('format').width(900).url() || '',
               etiqueta: typeof img.etiqueta === 'string' ? img.etiqueta.trim() : '',

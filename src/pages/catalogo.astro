@@ -1,0 +1,342 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Footer from '../components/Footer.astro';
+import { BRAND } from '../config/brand.js';
+import { getCategorias, getPrendas } from '../lib/sanity.js';
+import { formatPrecio } from '../lib/whatsapp.js';
+
+const prendas = await getPrendas();
+const categories = await getCategorias();
+
+const countsByCategory: Record<string, number> = {
+  Todos: prendas.length,
+};
+
+for (const categoria of categories) {
+  if (categoria === 'Todos') continue;
+  const targetKey = categoria.trim().toLowerCase();
+  countsByCategory[categoria] = prendas.filter(
+    (item) => (item.categoria || '').trim().toLowerCase() === targetKey
+  ).length;
+}
+---
+
+<Layout
+  title={`Catálogo Completo · ${BRAND.name}`}
+  description={`Explora todas las prendas deportivas de ${BRAND.name} (${BRAND.slogan}). Envíos a nivel nacional desde Barquisimeto.`}
+>
+  <!-- Barra superior limpia -->
+  <header class="sticky top-0 z-40 bg-[#F8F9FA]/95 dark:bg-[#111111]/95 backdrop-blur-md border-b border-neutral-200/80 dark:border-white/10 transition-colors duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
+      <a
+        href="/#catalogo"
+        class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#111111] dark:text-white hover:text-[#84CC16] transition-colors"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6" />
+        </svg>
+        <span>Inicio</span>
+      </a>
+
+      <a
+        href="/"
+        aria-label={`Ir al inicio de ${BRAND.name}`}
+        class="inline-flex items-center"
+      >
+        <img
+          src={BRAND.logoMarkLimePath}
+          alt={`Logo ${BRAND.name}`}
+          width="38"
+          height="28"
+          class="h-7 w-auto object-contain"
+        />
+      </a>
+    </div>
+  </header>
+
+  <main class="flex-1 py-6 sm:py-10">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <!-- Encabezado + Buscador instantáneo -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
+        <div>
+          <p class="text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-neutral-500 dark:text-neutral-400 font-semibold">
+            {BRAND.name} · Vista Completa
+          </p>
+          <div class="flex items-baseline gap-2.5 mt-1">
+            <h1
+              data-grid-title
+              class="font-display text-2xl sm:text-3xl font-bold text-[#111111] dark:text-white tracking-tight"
+            >
+              Todas las prendas
+            </h1>
+            <span
+              data-grid-count
+              class="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 tabular-nums"
+            >
+              ({prendas.length})
+            </span>
+          </div>
+        </div>
+
+        <!-- Buscador rápido para cuando haya decenas de prendas -->
+        <div class="relative w-full md:w-72">
+          <svg
+            class="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path stroke-linecap="round" d="m20 20-3.5-3.5" />
+          </svg>
+          <input
+            type="search"
+            data-grid-search
+            placeholder="Buscar prenda..."
+            aria-label="Buscar prenda por nombre o descripción"
+            class="w-full h-10 pl-10 pr-4 text-sm bg-white dark:bg-[#161618] border border-neutral-200 dark:border-white/15 rounded-sm text-[#111111] dark:text-white placeholder:text-neutral-400 focus:outline-none focus:border-[#111111] dark:focus:border-[#84CC16] transition-colors"
+          />
+        </div>
+      </div>
+
+      <!-- Filtros rápidos por categoría -->
+      <div
+        role="group"
+        aria-label="Filtrar catálogo completo por categoría"
+        class="flex items-center gap-2 overflow-x-auto no-scrollbar snap-x pb-5 -mx-3 px-3 sm:mx-0 sm:px-0"
+      >
+        {categories.map((categoria, index) => {
+          const isInitialActive = index === 0;
+          const count = countsByCategory[categoria] ?? 0;
+          return (
+            <button
+              type="button"
+              data-grid-category={categoria}
+              aria-pressed={isInitialActive ? 'true' : 'false'}
+              class:list={[
+                'shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium tracking-wide rounded-sm border transition-all duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#84CC16]',
+                isInitialActive
+                  ? 'bg-[#111111] text-white border-[#111111] dark:bg-[#84CC16] dark:text-[#111111] dark:border-[#84CC16]'
+                  : 'bg-white text-[#1F2937] border-neutral-200 hover:border-[#111111] hover:text-[#111111] dark:bg-[#161618] dark:text-neutral-200 dark:border-white/15 dark:hover:border-[#84CC16] dark:hover:text-white',
+              ]}
+            >
+              <span>{categoria}</span>
+              <span
+                data-grid-pill-count
+                class:list={[
+                  'text-[10px] tabular-nums',
+                  isInitialActive
+                    ? 'text-neutral-300 dark:text-[#111111]/75'
+                    : 'text-neutral-400 dark:text-neutral-500',
+                ]}
+              >
+                {count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <!-- Cuadrícula estilo SHEIN / Pinterest (2 cols en móvil, 3 en tablet, 4 en escritorio) -->
+      <div
+        data-grid-container
+        class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5"
+      >
+        {prendas.map((prenda, index) => {
+          const isDisponible = prenda.disponible !== false;
+          const precioFmt = formatPrecio(prenda.precio);
+          const totalFotos = Array.isArray(prenda.imagenes) ? prenda.imagenes.length : 1;
+          const searchHaystack = `${prenda.nombre} ${prenda.descripcion || ''} ${prenda.categoria || ''}`.toLowerCase();
+
+          return (
+            <a
+              href={`/prenda/${encodeURIComponent(prenda._id)}`}
+              data-grid-card
+              data-categoria={prenda.categoria}
+              data-search={searchHaystack}
+              class="group flex flex-col bg-white dark:bg-[#161618] border border-neutral-200/90 dark:border-white/10 rounded-sm overflow-hidden hover:border-[#111111] dark:hover:border-[#84CC16]/60 transition-all duration-200"
+            >
+              <!-- Foto 3:4 limpia -->
+              <div class="relative aspect-[3/4] w-full bg-[#EFEFEF] dark:bg-[#1E1E22] overflow-hidden">
+                <img
+                  src={prenda.imagenUrl}
+                  alt={`${prenda.nombre} — ${BRAND.name}`}
+                  width="500"
+                  height="667"
+                  loading={index < 6 ? 'eager' : 'lazy'}
+                  decoding="async"
+                  class:list={[
+                    'w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.04]',
+                    !isDisponible && 'grayscale-[55%] opacity-80',
+                  ]}
+                />
+
+                {!isDisponible && (
+                  <span class="absolute top-2 right-2 bg-[#111111]/90 text-white text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.14em] px-2 py-0.5 rounded-xs border border-white/15">
+                    Agotado
+                  </span>
+                )}
+
+                {totalFotos > 1 && (
+                  <span class="absolute bottom-2 right-2 inline-flex items-center gap-1 bg-[#111111]/80 backdrop-blur-sm text-white text-[10px] font-medium px-1.5 py-0.5 rounded-xs tabular-nums">
+                    <svg class="w-2.5 h-2.5 text-[#84CC16]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                      <rect x="3" y="5" width="14" height="14" rx="2" />
+                      <path d="M7 3h12a2 2 0 0 1 2 2v12" />
+                    </svg>
+                    <span>{totalFotos}</span>
+                  </span>
+                )}
+              </div>
+
+              <!-- Info compacta estilo tienda móvil -->
+              <div class="p-2.5 sm:p-3.5 flex flex-col flex-1 justify-between gap-1.5">
+                <div>
+                  <p class="text-[10px] uppercase tracking-[0.12em] text-neutral-400 dark:text-neutral-500 truncate">
+                    {prenda.categoria}
+                  </p>
+                  <h2 class="font-display text-xs sm:text-sm font-semibold text-[#111111] dark:text-white leading-snug line-clamp-2 mt-0.5 group-hover:text-[#84CC16] transition-colors">
+                    {prenda.nombre}
+                  </h2>
+                </div>
+
+                <div class="flex items-center justify-between pt-1">
+                  <p
+                    class:list={[
+                      'font-display text-sm sm:text-base font-bold tabular-nums',
+                      isDisponible ? 'text-[#111111] dark:text-white' : 'text-neutral-400 dark:text-neutral-500',
+                    ]}
+                  >
+                    <span class:list={[isDisponible ? 'text-[#84CC16]' : 'text-neutral-400']}>$</span>
+                    {precioFmt}
+                  </p>
+                  <span class="text-[10px] uppercase tracking-wider text-neutral-400 dark:text-neutral-500 group-hover:text-[#111111] dark:group-hover:text-[#84CC16] transition-colors">
+                    Ver →
+                  </span>
+                </div>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+
+      <!-- Estado vacío -->
+      <div
+        data-grid-empty
+        class="hidden mt-6 py-14 px-6 text-center bg-white dark:bg-[#161618] border border-dashed border-neutral-300 dark:border-white/15 rounded-sm"
+      >
+        <p class="font-display text-base sm:text-lg font-semibold text-[#111111] dark:text-white">
+          No encontramos prendas con ese filtro.
+        </p>
+        <button
+          type="button"
+          data-grid-reset
+          class="mt-4 inline-flex items-center gap-2 px-5 py-2.5 bg-[#111111] text-white dark:bg-[#84CC16] dark:text-[#111111] text-xs font-semibold uppercase tracking-wider rounded-sm cursor-pointer"
+        >
+          Mostrar todas
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <Footer />
+</Layout>
+
+<script>
+  const ACTIVE_CLASSES = [
+    'bg-[#111111]',
+    'text-white',
+    'border-[#111111]',
+    'dark:bg-[#84CC16]',
+    'dark:text-[#111111]',
+    'dark:border-[#84CC16]',
+  ];
+
+  const INACTIVE_CLASSES = [
+    'bg-white',
+    'text-[#1F2937]',
+    'border-neutral-200',
+    'hover:border-[#111111]',
+    'hover:text-[#111111]',
+    'dark:bg-[#161618]',
+    'dark:text-neutral-200',
+    'dark:border-white/15',
+    'dark:hover:border-[#84CC16]',
+    'dark:hover:text-white',
+  ];
+
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-grid-card]'));
+  const catButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-grid-category]'));
+  const searchInput = document.querySelector<HTMLInputElement>('[data-grid-search]');
+  const titleEl = document.querySelector<HTMLElement>('[data-grid-title]');
+  const countEl = document.querySelector<HTMLElement>('[data-grid-count]');
+  const emptyEl = document.querySelector<HTMLElement>('[data-grid-empty]');
+  const resetBtn = document.querySelector<HTMLButtonElement>('[data-grid-reset]');
+
+  let activeCategory = 'Todos';
+  let searchTerm = '';
+
+  const renderFilters = () => {
+    const targetCat = activeCategory.trim().toLowerCase();
+    const query = searchTerm.trim().toLowerCase();
+    let visibleCount = 0;
+
+    cards.forEach((card) => {
+      const cardCat = (card.dataset.categoria || '').trim().toLowerCase();
+      const haystack = card.dataset.search || '';
+      const matchesCat = activeCategory === 'Todos' || cardCat === targetCat;
+      const matchesSearch = !query || haystack.includes(query);
+      const show = matchesCat && matchesSearch;
+
+      card.classList.toggle('hidden', !show);
+      if (show) visibleCount++;
+    });
+
+    if (titleEl) {
+      titleEl.textContent = activeCategory === 'Todos' ? 'Todas las prendas' : activeCategory;
+    }
+    if (countEl) {
+      countEl.textContent = `(${visibleCount})`;
+    }
+    emptyEl?.classList.toggle('hidden', visibleCount > 0);
+
+    catButtons.forEach((btn) => {
+      const isActive = btn.dataset.gridCategory === activeCategory;
+      btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      const countSpan = btn.querySelector<HTMLElement>('[data-grid-pill-count]');
+
+      if (isActive) {
+        btn.classList.add(...ACTIVE_CLASSES);
+        btn.classList.remove(...INACTIVE_CLASSES);
+        countSpan?.classList.remove('text-neutral-400', 'dark:text-neutral-500');
+        countSpan?.classList.add('text-neutral-300', 'dark:text-[#111111]/75');
+      } else {
+        btn.classList.remove(...ACTIVE_CLASSES);
+        btn.classList.add(...INACTIVE_CLASSES);
+        countSpan?.classList.add('text-neutral-400', 'dark:text-neutral-500');
+        countSpan?.classList.remove('text-neutral-300', 'dark:text-[#111111]/75');
+      }
+    });
+  };
+
+  catButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeCategory = btn.dataset.gridCategory || 'Todos';
+      renderFilters();
+    });
+  });
+
+  searchInput?.addEventListener('input', () => {
+    searchTerm = searchInput.value;
+    renderFilters();
+  });
+
+  resetBtn?.addEventListener('click', () => {
+    activeCategory = 'Todos';
+    searchTerm = '';
+    if (searchInput) searchInput.value = '';
+    renderFilters();
+  });
+</script>
+
