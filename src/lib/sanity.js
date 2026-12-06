@@ -41,13 +41,15 @@ export function getSiteUrl() {
 
 /**
  * Cliente público de solo lectura (sin tokens secretos expuestos).
+ * `useCdn: false` garantiza que cada build estático en Vercel lea siempre
+ * las prendas recién publicadas sin retrasos de caché del CDN.
  */
 export const sanityClient = isSanityConfigured()
   ? createClient({
       projectId,
       dataset,
       apiVersion,
-      useCdn: true,
+      useCdn: false,
     })
   : null;
 
