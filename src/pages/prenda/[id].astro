@@ -56,7 +56,7 @@ const hasGallery = imagenes.length > 1;
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6" />
         </svg>
-        <span data-back-label>Volver al catálogo</span>
+        <span data-back-label>Volver</span>
       </a>
 
       <a
@@ -357,7 +357,7 @@ const hasGallery = imagenes.length > 1;
 
     if (fromCatalogo) {
       backLink.setAttribute('href', '/catalogo');
-      if (backLabel) backLabel.textContent = 'Volver al catálogo completo';
+      if (backLabel) backLabel.textContent = 'Volver';
     }
   }
 
