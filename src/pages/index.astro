@@ -8,7 +8,7 @@ import Footer from '../components/Footer.astro';
 import { getCategorias, getPrendas, isSanityConfigured } from '../lib/sanity.js';
 
 const prendas = await getPrendas();
-const categories = await getCategorias(prendas);
+const categories = await getCategorias();
 const source = isSanityConfigured() ? 'sanity' : 'mock';
 
 const countsByCategory: Record<string, number> = {

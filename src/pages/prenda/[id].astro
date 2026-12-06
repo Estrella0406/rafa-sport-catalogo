@@ -77,27 +77,44 @@ const hasGallery = imagenes.length > 1;
   <main class="flex-1 py-8 sm:py-14">
     <div class="max-w-4xl mx-auto px-4 sm:px-6">
       <article class="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-10 bg-white dark:bg-[#161618] border border-neutral-200 dark:border-white/10 rounded-sm overflow-hidden p-4 sm:p-6">
-        <!-- Galería protagonista 3:4 -->
+        <!-- Galería protagonista 3:4 (tocable para abrir en pantalla completa) -->
         <div class="md:col-span-6 flex flex-col gap-3">
-          <div class="relative aspect-[3/4] bg-[#EFEFEF] dark:bg-[#1E1E22] overflow-hidden rounded-xs">
+          <div class="relative aspect-[3/4] bg-[#EFEFEF] dark:bg-[#1E1E22] overflow-hidden rounded-xs group">
             <img
               data-gallery-main
+              data-open-lightbox
               src={imagenes[0].url}
               alt={`${prenda.nombre} — ${BRAND.name}`}
               width="800"
               height="1066"
               class:list={[
-                'w-full h-full object-cover object-center transition-opacity duration-200',
+                'w-full h-full object-cover object-center transition-transform duration-300 cursor-zoom-in group-hover:scale-[1.02]',
                 !isDisponible && 'grayscale-[55%] opacity-80',
               ]}
             />
 
-            <span class="absolute top-3 left-3 bg-white/92 dark:bg-[#111111]/88 backdrop-blur-sm text-[#111111] dark:text-white text-[10px] font-semibold uppercase tracking-[0.14em] px-2.5 py-1 rounded-xs">
+            <span class="absolute top-3 left-3 bg-white/92 dark:bg-[#111111]/88 backdrop-blur-sm text-[#111111] dark:text-white text-[10px] font-semibold uppercase tracking-[0.14em] px-2.5 py-1 rounded-xs pointer-events-none">
               {prenda.categoria}
             </span>
 
+            <!-- Botón discreto de ampliar (pantalla completa) -->
+            <button
+              type="button"
+              data-open-lightbox
+              aria-label="Ver foto en pantalla completa"
+              class:list={[
+                'absolute w-9 h-9 rounded-full bg-[#111111]/75 text-white backdrop-blur-sm inline-flex items-center justify-center hover:bg-[#84CC16] hover:text-[#111111] active:scale-95 transition-all cursor-pointer',
+                isDisponible ? 'top-3 right-3' : 'bottom-3 right-3',
+              ]}
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path stroke-linecap="round" d="m20 20-3.5-3.5M11 8v6M8 11h6" />
+              </svg>
+            </button>
+
             {!isDisponible && (
-              <span class="absolute top-3 right-3 inline-flex items-center gap-1.5 bg-[#111111] text-white text-[10px] font-bold uppercase tracking-[0.16em] px-2.5 py-1 rounded-xs border border-white/15">
+              <span class="absolute top-3 right-3 inline-flex items-center gap-1.5 bg-[#111111] text-white text-[10px] font-bold uppercase tracking-[0.16em] px-2.5 py-1 rounded-xs border border-white/15 pointer-events-none">
                 <span class="w-1.5 h-1.5 rounded-full bg-neutral-400" aria-hidden="true" />
                 Agotado
               </span>
@@ -129,7 +146,7 @@ const hasGallery = imagenes.length > 1;
 
                 <span
                   data-gallery-caption
-                  class="absolute bottom-3 left-3 bg-[#111111]/80 backdrop-blur-sm text-white text-[11px] font-medium px-2.5 py-1 rounded-xs"
+                  class="absolute bottom-3 left-3 bg-[#111111]/80 backdrop-blur-sm text-white text-[11px] font-medium px-2.5 py-1 rounded-xs pointer-events-none"
                 >
                   {imagenes[0].etiqueta || `Foto 1 / ${imagenes.length}`}
                 </span>
@@ -232,49 +249,225 @@ const hasGallery = imagenes.length > 1;
   </main>
 
   <Footer />
+
+  <!-- Visor de galería a pantalla completa (estilo galería de celular con swipe y zoom) -->
+  <div
+    data-lightbox
+    role="dialog"
+    aria-modal="true"
+    aria-label="Visor de imagen en pantalla completa"
+    class="fixed inset-0 z-50 hidden bg-black/95 backdrop-blur-md flex-col select-none"
+  >
+    <!-- Barra superior del visor -->
+    <div class="flex items-center justify-between px-4 sm:px-6 h-14 text-white border-b border-white/10 shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <span data-lightbox-counter class="font-mono text-xs text-[#84CC16] tabular-nums shrink-0">
+          1 / {imagenes.length}
+        </span>
+        <span data-lightbox-caption class="text-xs sm:text-sm text-neutral-300 truncate">
+          {imagenes[0].etiqueta || prenda.nombre}
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          type="button"
+          data-lightbox-zoom
+          aria-label="Acercar o alejar imagen"
+          class="px-3 h-9 rounded-full bg-white/10 hover:bg-white/20 text-xs font-mono font-semibold text-white inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path stroke-linecap="round" d="m20 20-3.5-3.5" />
+          </svg>
+          <span data-lightbox-zoom-label>1×</span>
+        </button>
+
+        <button
+          type="button"
+          data-lightbox-close
+          aria-label="Cerrar visor"
+          class="w-9 h-9 rounded-full bg-white/10 hover:bg-[#84CC16] hover:text-[#111111] text-white inline-flex items-center justify-center transition-colors cursor-pointer"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Escenario central de la foto (permite deslizar y hacer zoom) -->
+    <div
+      data-lightbox-stage
+      class="relative flex-1 overflow-auto flex items-center justify-center p-3 sm:p-6"
+    >
+      <img
+        data-lightbox-img
+        src={imagenes[0].url}
+        alt={prenda.nombre}
+        class="max-h-[82vh] max-w-full object-contain rounded-xs transition-transform duration-200 ease-out cursor-zoom-in"
+      />
+
+      {hasGallery && (
+        <>
+          <button
+            type="button"
+            data-lightbox-prev
+            aria-label="Foto anterior"
+            class="fixed left-3 sm:left-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/60 border border-white/15 text-white inline-flex items-center justify-center hover:bg-[#84CC16] hover:text-[#111111] active:scale-95 transition-all cursor-pointer"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            data-lightbox-next
+            aria-label="Foto siguiente"
+            class="fixed right-3 sm:right-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/60 border border-white/15 text-white inline-flex items-center justify-center hover:bg-[#84CC16] hover:text-[#111111] active:scale-95 transition-all cursor-pointer"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6" />
+            </svg>
+          </button>
+        </>
+      )}
+    </div>
+
+    <!-- Ayuda inferior -->
+    <div class="px-4 py-2.5 text-center text-[11px] text-neutral-400 border-t border-white/10 shrink-0">
+      {hasGallery
+        ? 'Desliza para cambiar foto · Toca la imagen para acercar o alejar'
+        : 'Toca la imagen o el botón 1× para acercar o alejar'}
+    </div>
+  </div>
 </Layout>
 
-<script>
-  const mainImg = document.querySelector<HTMLImageElement>('[data-gallery-main]');
-  const captionEl = document.querySelector<HTMLElement>('[data-gallery-caption]');
-  const prevBtn = document.querySelector<HTMLButtonElement>('[data-gallery-prev]');
-  const nextBtn = document.querySelector<HTMLButtonElement>('[data-gallery-next]');
-  const thumbs = Array.from(
-    document.querySelectorAll<HTMLButtonElement>('[data-gallery-thumb]')
-  );
+<script define:vars={{ galleryItems: imagenes, defaultTitle: prenda.nombre }}>
+  const mainImg = document.querySelector('[data-gallery-main]');
+  const captionEl = document.querySelector('[data-gallery-caption]');
+  const prevBtn = document.querySelector('[data-gallery-prev]');
+  const nextBtn = document.querySelector('[data-gallery-next]');
+  const thumbs = Array.from(document.querySelectorAll('[data-gallery-thumb]'));
 
-  if (mainImg && thumbs.length > 1) {
-    let currentIndex = 0;
+  const lightbox = document.querySelector('[data-lightbox]');
+  const lightboxStage = document.querySelector('[data-lightbox-stage]');
+  const lightboxImg = document.querySelector('[data-lightbox-img]');
+  const lightboxCounter = document.querySelector('[data-lightbox-counter]');
+  const lightboxCaption = document.querySelector('[data-lightbox-caption]');
+  const lightboxClose = document.querySelector('[data-lightbox-close]');
+  const lightboxPrev = document.querySelector('[data-lightbox-prev]');
+  const lightboxNext = document.querySelector('[data-lightbox-next]');
+  const lightboxZoomBtn = document.querySelector('[data-lightbox-zoom]');
+  const lightboxZoomLabel = document.querySelector('[data-lightbox-zoom-label]');
+  const openTriggers = Array.from(document.querySelectorAll('[data-open-lightbox]'));
 
-    const selectPhoto = (index: number) => {
-      const normalized = (index + thumbs.length) % thumbs.length;
-      currentIndex = normalized;
-      const activeThumb = thumbs[normalized];
-      const nextSrc = activeThumb.dataset.src;
-      const nextCaption = activeThumb.dataset.caption || '';
+  let currentIndex = 0;
+  let isZoomed = false;
 
-      if (nextSrc) {
-        mainImg.src = nextSrc;
-      }
-      if (captionEl) {
-        captionEl.textContent = nextCaption;
-      }
+  const setZoom = (zoom) => {
+    isZoomed = zoom;
+    if (!lightboxImg) return;
+    if (isZoomed) {
+      lightboxImg.style.transform = 'scale(1.85)';
+      lightboxImg.classList.remove('cursor-zoom-in');
+      lightboxImg.classList.add('cursor-zoom-out');
+      if (lightboxZoomLabel) lightboxZoomLabel.textContent = '2×';
+    } else {
+      lightboxImg.style.transform = 'scale(1)';
+      lightboxImg.classList.add('cursor-zoom-in');
+      lightboxImg.classList.remove('cursor-zoom-out');
+      if (lightboxZoomLabel) lightboxZoomLabel.textContent = '1×';
+    }
+  };
 
-      thumbs.forEach((btn, idx) => {
-        const isActive = idx === normalized;
-        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-        btn.classList.toggle('border-[#84CC16]', isActive);
-        btn.classList.toggle('opacity-100', isActive);
-        btn.classList.toggle('border-transparent', !isActive);
-        btn.classList.toggle('opacity-65', !isActive);
-      });
-    };
+  const selectPhoto = (index) => {
+    const total = galleryItems.length;
+    if (total === 0) return;
+    currentIndex = (index + total) % total;
+    const item = galleryItems[currentIndex];
+    const label = item.etiqueta || (total > 1 ? `Foto ${currentIndex + 1} / ${total}` : defaultTitle);
+
+    if (mainImg) mainImg.src = item.url;
+    if (captionEl) captionEl.textContent = label;
+    if (lightboxImg) lightboxImg.src = item.url;
+    if (lightboxCounter) lightboxCounter.textContent = `${currentIndex + 1} / ${total}`;
+    if (lightboxCaption) lightboxCaption.textContent = item.etiqueta || defaultTitle;
 
     thumbs.forEach((btn, idx) => {
-      btn.addEventListener('click', () => selectPhoto(idx));
+      const isActive = idx === currentIndex;
+      btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      btn.classList.toggle('border-[#84CC16]', isActive);
+      btn.classList.toggle('opacity-100', isActive);
+      btn.classList.toggle('border-transparent', !isActive);
+      btn.classList.toggle('opacity-65', !isActive);
     });
 
-    prevBtn?.addEventListener('click', () => selectPhoto(currentIndex - 1));
-    nextBtn?.addEventListener('click', () => selectPhoto(currentIndex + 1));
-  }
+    setZoom(false);
+  };
+
+  const openLightbox = () => {
+    if (!lightbox) return;
+    selectPhoto(currentIndex);
+    lightbox.classList.remove('hidden');
+    lightbox.classList.add('flex');
+    document.body.style.overflow = 'hidden';
+  };
+
+  const closeLightbox = () => {
+    if (!lightbox) return;
+    setZoom(false);
+    lightbox.classList.add('hidden');
+    lightbox.classList.remove('flex');
+    document.body.style.overflow = '';
+  };
+
+  thumbs.forEach((btn, idx) => btn.addEventListener('click', () => selectPhoto(idx)));
+  prevBtn?.addEventListener('click', () => selectPhoto(currentIndex - 1));
+  nextBtn?.addEventListener('click', () => selectPhoto(currentIndex + 1));
+
+  openTriggers.forEach((el) => el.addEventListener('click', openLightbox));
+  lightboxClose?.addEventListener('click', closeLightbox);
+  lightboxPrev?.addEventListener('click', () => selectPhoto(currentIndex - 1));
+  lightboxNext?.addEventListener('click', () => selectPhoto(currentIndex + 1));
+  lightboxZoomBtn?.addEventListener('click', () => setZoom(!isZoomed));
+  lightboxImg?.addEventListener('click', () => setZoom(!isZoomed));
+
+  // Cerrar tocando el fondo negro fuera de la foto
+  lightboxStage?.addEventListener('click', (e) => {
+    if (e.target === lightboxStage) closeLightbox();
+  });
+
+  // Navegación por teclado en escritorio
+  document.addEventListener('keydown', (e) => {
+    if (!lightbox || lightbox.classList.contains('hidden')) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowRight' && galleryItems.length > 1) selectPhoto(currentIndex + 1);
+    if (e.key === 'ArrowLeft' && galleryItems.length > 1) selectPhoto(currentIndex - 1);
+  });
+
+  // Swipe táctil izquierda/derecha en celular dentro del visor
+  let touchStartX = 0;
+  lightboxStage?.addEventListener(
+    'touchstart',
+    (e) => {
+      if (isZoomed || galleryItems.length <= 1) return;
+      touchStartX = e.changedTouches[0]?.clientX || 0;
+    },
+    { passive: true }
+  );
+
+  lightboxStage?.addEventListener(
+    'touchend',
+    (e) => {
+      if (isZoomed || galleryItems.length <= 1) return;
+      const touchEndX = e.changedTouches[0]?.clientX || 0;
+      const diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > 45) {
+        selectPhoto(diff > 0 ? currentIndex + 1 : currentIndex - 1);
+      }
+    },
+    { passive: true }
+  );
 </script>

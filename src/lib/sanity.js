@@ -70,7 +70,7 @@ const PRENDAS_QUERY = `*[_type == "prenda" && defined(nombre) && defined(precio)
   nombre,
   precio,
   descripcion,
-  "categoria": coalesce(categoria->nombre, select(defined(categoria) && !defined(categoria._ref) => categoria), "Sin categoría"),
+  "categoria": coalesce(categoria->nombre, "Sin categoría"),
   imagen,
   galeria[]{
     asset,
@@ -178,13 +178,14 @@ export async function getPrendas() {
 }
 
 /**
- * Obtiene la lista dinámica de categorías desde Sanity CMS + las usadas por prendas existentes,
- * siempre encabezada por "Todos" y sin duplicados.
+ * Obtiene únicamente las categorías creadas manualmente en Sanity CMS,
+ * encabezadas por "Todos". Si el dueño borra una categoría en /admin,
+ * desaparece automáticamente también del catálogo público.
+ * (Solo usa BRAND.categories cuando Sanity no está configurado y corren los mocks).
  *
- * @param {Array<{ categoria?: string }>} [prendas]
  * @returns {Promise<string[]>}
  */
-export async function getCategorias(prendas = []) {
+export async function getCategorias() {
   if (!sanityClient) {
     return [...BRAND.categories];
   }
@@ -192,38 +193,24 @@ export async function getCategorias(prendas = []) {
   const ordered = ['Todos'];
   const seen = new Set(['todos']);
 
-  const addUnique = (name) => {
-    if (typeof name !== 'string') return;
-    const clean = name.trim();
-    if (!clean) return;
-    const key = clean.toLowerCase();
-    if (seen.has(key)) return;
-    seen.add(key);
-    ordered.push(clean);
-  };
-
   try {
     const docs = await sanityClient.fetch(CATEGORIAS_QUERY);
     if (Array.isArray(docs)) {
-      docs.forEach((doc) => addUnique(doc.nombre));
+      docs.forEach((doc) => {
+        if (typeof doc?.nombre !== 'string') return;
+        const clean = doc.nombre.trim();
+        if (!clean) return;
+        const key = clean.toLowerCase();
+        if (seen.has(key)) return;
+        seen.add(key);
+        ordered.push(clean);
+      });
     }
   } catch (error) {
     console.warn(
       '[RAFA | SPORT] No se pudieron cargar las categorías desde Sanity:',
       error instanceof Error ? error.message : error
     );
-  }
-
-  // Asegura que categorías de prendas anteriores (o sin documento categoría) sigan visibles en el filtro
-  prendas.forEach((p) => {
-    if (p.categoria && p.categoria !== 'Sin categoría') {
-      addUnique(p.categoria);
-    }
-  });
-
-  // Si todavía no se ha creado ninguna categoría en Sanity ni en prendas, usa las base de BRAND
-  if (ordered.length === 1) {
-    BRAND.categories.forEach((c) => addUnique(c));
   }
 
   return ordered;
