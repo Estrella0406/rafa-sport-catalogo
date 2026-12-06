@@ -1,12 +1,5 @@
 import { defineField, defineType } from 'sanity';
 
-export const CATEGORIAS_PRENDA = [
-  { title: 'Camisetas', value: 'Camisetas' },
-  { title: 'Shorts', value: 'Shorts' },
-  { title: 'Conjuntos', value: 'Conjuntos' },
-  { title: 'Accesorios', value: 'Accesorios' },
-];
-
 export const prenda = defineType({
   name: 'prenda',
   title: 'Prenda',
@@ -48,26 +41,45 @@ export const prenda = defineType({
     defineField({
       name: 'categoria',
       title: 'Categoría',
-      type: 'string',
-      options: {
-        list: CATEGORIAS_PRENDA,
-        layout: 'dropdown',
-      },
-      initialValue: 'Camisetas',
+      type: 'reference',
+      to: [{ type: 'categoria' }],
+      description:
+        'Elige una categoría existente o crea una nueva en la sección "Categorías" (ej. Faldas, Leggings, Tops).',
       validation: (Rule) =>
-        Rule.required().error('Selecciona la categoría de la prenda.'),
+        Rule.required().error('Selecciona una categoría para la prenda.'),
     }),
     defineField({
       name: 'imagen',
-      title: 'Foto de la prenda',
+      title: 'Foto principal de la prenda',
       type: 'image',
       description:
-        'Se recomienda foto vertical (3:4). Usa el punto de enfoque (hotspot) para encuadrar la prenda.',
+        'Portada de la prenda en el catálogo y miniatura de WhatsApp. Usa el punto de enfoque (hotspot) para encuadrarla.',
       options: {
         hotspot: true,
       },
       validation: (Rule) =>
-        Rule.required().error('La foto de la prenda es obligatoria.'),
+        Rule.required().error('La foto principal de la prenda es obligatoria.'),
+    }),
+    defineField({
+      name: 'galeria',
+      title: 'Fotos adicionales (otros colores o ángulos)',
+      type: 'array',
+      description:
+        'Opcional. Sube aquí fotos extra de otros colores o vistas de esta misma prenda.',
+      of: [
+        {
+          type: 'image',
+          options: { hotspot: true },
+          fields: [
+            defineField({
+              name: 'etiqueta',
+              title: 'Color o detalle (opcional)',
+              type: 'string',
+              description: 'Ejemplo: Color beige, Vista trasera, Detalle tela',
+            }),
+          ],
+        },
+      ],
     }),
     defineField({
       name: 'disponible',
@@ -113,21 +125,25 @@ export const prenda = defineType({
     select: {
       title: 'nombre',
       precio: 'precio',
-      categoria: 'categoria',
+      categoriaRef: 'categoria.nombre',
+      categoriaLegacy: 'categoria',
       disponible: 'disponible',
       orden: 'orden',
       media: 'imagen',
     },
-    prepare({ title, precio, categoria, disponible, orden, media }) {
+    prepare({ title, precio, categoriaRef, categoriaLegacy, disponible, orden, media }) {
       const estado = disponible === false ? 'AGOTADO' : 'En stock';
       const precioFmt =
         typeof precio === 'number'
           ? `$${Number.isInteger(precio) ? precio : precio.toFixed(2)}`
           : 'Sin precio';
+      const cat =
+        categoriaRef ||
+        (typeof categoriaLegacy === 'string' ? categoriaLegacy : 'Sin categoría');
       const ordenTag = orden ? ` · #${orden}` : '';
       return {
         title: title || 'Prenda sin nombre',
-        subtitle: `${precioFmt} · ${categoria || 'Sin categoría'} · ${estado}${ordenTag}`,
+        subtitle: `${precioFmt} · ${cat} · ${estado}${ordenTag}`,
         media,
       };
     },

@@ -11,13 +11,19 @@ interface Props {
     descripcion?: string;
     categoria: string;
     imagenUrl: string;
+    imagenes?: Array<{ url: string; etiqueta?: string }>;
     disponible: boolean;
     orden?: number | null;
   }>;
+  categories?: string[];
   countsByCategory?: Record<string, number>;
 }
 
-const { prendas, countsByCategory = {} } = Astro.props;
+const {
+  prendas,
+  categories = BRAND.categories,
+  countsByCategory = {},
+} = Astro.props;
 ---
 
 <section
@@ -45,7 +51,7 @@ const { prendas, countsByCategory = {} } = Astro.props;
       aria-label="Filtrar prendas por categoría"
       class="flex items-center gap-2 overflow-x-auto no-scrollbar snap-x pb-5 sm:pb-6 -mx-4 px-4 sm:mx-0 sm:px-0"
     >
-      {BRAND.categories.map((categoria, index) => {
+      {categories.map((categoria, index) => {
         const isInitialActive = index === 0;
         const count = countsByCategory[categoria] ?? 0;
         return (
@@ -254,10 +260,13 @@ const { prendas, countsByCategory = {} } = Astro.props;
     };
 
     const applyCategoryFilter = (category: string) => {
+      const targetKey = category.trim().toLowerCase();
       const matchingSlides =
         category === 'Todos'
           ? allSlides
-          : allSlides.filter((slide) => slide.dataset.categoria === category);
+          : allSlides.filter(
+              (slide) => (slide.dataset.categoria || '').trim().toLowerCase() === targetKey
+            );
 
       matchingSlides.forEach((slide, idx) => {
         const folioEl = slide.querySelector<HTMLElement>('[data-slide-folio]');

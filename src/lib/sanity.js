@@ -1,5 +1,6 @@
 import { createClient } from '@sanity/client';
 import imageUrlBuilder from '@sanity/image-url';
+import { BRAND } from '../config/brand.js';
 import { mockPrendas } from '../data/mockPrendas.js';
 
 const projectId = (import.meta.env.PUBLIC_SANITY_PROJECT_ID || '').trim();
@@ -42,7 +43,7 @@ export function getSiteUrl() {
 /**
  * Cliente público de solo lectura (sin tokens secretos expuestos).
  * `useCdn: false` garantiza que cada build estático en Vercel lea siempre
- * las prendas recién publicadas sin retrasos de caché del CDN.
+ * las prendas y categorías recién publicadas sin retrasos de caché del CDN.
  */
 export const sanityClient = isSanityConfigured()
   ? createClient({
@@ -69,9 +70,21 @@ const PRENDAS_QUERY = `*[_type == "prenda" && defined(nombre) && defined(precio)
   nombre,
   precio,
   descripcion,
-  categoria,
+  "categoria": coalesce(categoria->nombre, select(defined(categoria) && !defined(categoria._ref) => categoria), "Sin categoría"),
   imagen,
+  galeria[]{
+    asset,
+    hotspot,
+    crop,
+    etiqueta
+  },
   "disponible": coalesce(disponible, true),
+  orden
+}`;
+
+const CATEGORIAS_QUERY = `*[_type == "categoria" && defined(nombre)] | order(coalesce(orden, 9999) asc, nombre asc) {
+  _id,
+  nombre,
   orden
 }`;
 
@@ -87,27 +100,29 @@ function sortPrendas(items) {
   });
 }
 
+function normalizeMocks() {
+  return sortPrendas(mockPrendas).map((item) => ({
+    ...item,
+    ogImageUrl: item.imagenUrl,
+    imagenes: [{ url: item.imagenUrl, etiqueta: '' }],
+  }));
+}
+
 /**
  * Consulta las prendas públicas desde Sanity CMS ordenadas por `orden asc, _createdAt desc`.
- * Optimiza las imágenes con `@sanity/image-url` y genera `ogImageUrl` en JPG para miniaturas de WhatsApp.
+ * Optimiza las imágenes con `@sanity/image-url` e incluye todas las fotos de `galeria`.
  * Si `PUBLIC_SANITY_PROJECT_ID` aún no está configurado, retorna los datos locales de prueba.
  */
 export async function getPrendas() {
   if (!sanityClient) {
-    return sortPrendas(mockPrendas).map((item) => ({
-      ...item,
-      ogImageUrl: item.imagenUrl,
-    }));
+    return normalizeMocks();
   }
 
   try {
     const docs = await sanityClient.fetch(PRENDAS_QUERY);
 
     if (!Array.isArray(docs)) {
-      return sortPrendas(mockPrendas).map((item) => ({
-        ...item,
-        ogImageUrl: item.imagenUrl,
-      }));
+      return normalizeMocks();
     }
 
     return docs.map((item) => {
@@ -122,14 +137,33 @@ export async function getPrendas() {
           .quality(80)
           .url() || imagenUrl;
 
+      const extraPhotos = Array.isArray(item.galeria)
+        ? item.galeria
+            .filter((img) => img && img.asset)
+            .map((img) => ({
+              url: urlFor(img)?.auto('format').width(900).url() || '',
+              etiqueta: typeof img.etiqueta === 'string' ? img.etiqueta.trim() : '',
+            }))
+            .filter((img) => Boolean(img.url))
+        : [];
+
+      const imagenes = [
+        ...(imagenUrl ? [{ url: imagenUrl, etiqueta: 'Principal' }] : []),
+        ...extraPhotos,
+      ];
+
       return {
         _id: item._id,
         nombre: item.nombre,
         precio: item.precio,
         descripcion: item.descripcion || '',
-        categoria: item.categoria || 'Camisetas',
+        categoria:
+          typeof item.categoria === 'string' && item.categoria.trim()
+            ? item.categoria.trim()
+            : 'Sin categoría',
         imagenUrl,
         ogImageUrl,
+        imagenes,
         disponible: item.disponible !== false,
         orden: item.orden ?? null,
       };
@@ -139,11 +173,60 @@ export async function getPrendas() {
       '[RAFA | SPORT] Error consultando Sanity CMS; usando datos locales de respaldo:',
       error instanceof Error ? error.message : error
     );
-    return sortPrendas(mockPrendas).map((item) => ({
-      ...item,
-      ogImageUrl: item.imagenUrl,
-    }));
+    return normalizeMocks();
   }
+}
+
+/**
+ * Obtiene la lista dinámica de categorías desde Sanity CMS + las usadas por prendas existentes,
+ * siempre encabezada por "Todos" y sin duplicados.
+ *
+ * @param {Array<{ categoria?: string }>} [prendas]
+ * @returns {Promise<string[]>}
+ */
+export async function getCategorias(prendas = []) {
+  if (!sanityClient) {
+    return [...BRAND.categories];
+  }
+
+  const ordered = ['Todos'];
+  const seen = new Set(['todos']);
+
+  const addUnique = (name) => {
+    if (typeof name !== 'string') return;
+    const clean = name.trim();
+    if (!clean) return;
+    const key = clean.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    ordered.push(clean);
+  };
+
+  try {
+    const docs = await sanityClient.fetch(CATEGORIAS_QUERY);
+    if (Array.isArray(docs)) {
+      docs.forEach((doc) => addUnique(doc.nombre));
+    }
+  } catch (error) {
+    console.warn(
+      '[RAFA | SPORT] No se pudieron cargar las categorías desde Sanity:',
+      error instanceof Error ? error.message : error
+    );
+  }
+
+  // Asegura que categorías de prendas anteriores (o sin documento categoría) sigan visibles en el filtro
+  prendas.forEach((p) => {
+    if (p.categoria && p.categoria !== 'Sin categoría') {
+      addUnique(p.categoria);
+    }
+  });
+
+  // Si todavía no se ha creado ninguna categoría en Sanity ni en prendas, usa las base de BRAND
+  if (ordered.length === 1) {
+    BRAND.categories.forEach((c) => addUnique(c));
+  }
+
+  return ordered;
 }
 
 /**

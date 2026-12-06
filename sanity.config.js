@@ -38,7 +38,6 @@ export default defineConfig({
                     { field: '_createdAt', direction: 'desc' },
                   ])
               ),
-            S.divider(),
             S.listItem()
               .title('En Stock (Disponibles)')
               .child(
@@ -52,6 +51,17 @@ export default defineConfig({
                 S.documentList()
                   .title('Prendas Agotadas')
                   .filter('_type == "prenda" && disponible == false')
+              ),
+            S.divider(),
+            S.listItem()
+              .title('Categorías')
+              .child(
+                S.documentTypeList('categoria')
+                  .title('Categorías del Catálogo')
+                  .defaultOrdering([
+                    { field: 'orden', direction: 'asc' },
+                    { field: 'nombre', direction: 'asc' },
+                  ])
               ),
           ]),
     }),

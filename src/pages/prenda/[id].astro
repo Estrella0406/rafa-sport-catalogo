@@ -30,6 +30,12 @@ const whatsappUrl = buildPrendaWhatsAppUrl(
   },
   siteUrl
 );
+
+const imagenes =
+  Array.isArray(prenda.imagenes) && prenda.imagenes.length > 0
+    ? prenda.imagenes
+    : [{ url: prenda.imagenUrl, etiqueta: '' }];
+const hasGallery = imagenes.length > 1;
 ---
 
 <Layout
@@ -71,28 +77,96 @@ const whatsappUrl = buildPrendaWhatsAppUrl(
   <main class="flex-1 py-8 sm:py-14">
     <div class="max-w-4xl mx-auto px-4 sm:px-6">
       <article class="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-10 bg-white dark:bg-[#161618] border border-neutral-200 dark:border-white/10 rounded-sm overflow-hidden p-4 sm:p-6">
-        <!-- Foto protagonista 3:4 -->
-        <div class="md:col-span-6 relative aspect-[3/4] bg-[#EFEFEF] dark:bg-[#1E1E22] overflow-hidden rounded-xs">
-          <img
-            src={prenda.imagenUrl}
-            alt={`${prenda.nombre} — ${BRAND.name}`}
-            width="800"
-            height="1066"
-            class:list={[
-              'w-full h-full object-cover object-center',
-              !isDisponible && 'grayscale-[55%] opacity-80',
-            ]}
-          />
+        <!-- Galería protagonista 3:4 -->
+        <div class="md:col-span-6 flex flex-col gap-3">
+          <div class="relative aspect-[3/4] bg-[#EFEFEF] dark:bg-[#1E1E22] overflow-hidden rounded-xs">
+            <img
+              data-gallery-main
+              src={imagenes[0].url}
+              alt={`${prenda.nombre} — ${BRAND.name}`}
+              width="800"
+              height="1066"
+              class:list={[
+                'w-full h-full object-cover object-center transition-opacity duration-200',
+                !isDisponible && 'grayscale-[55%] opacity-80',
+              ]}
+            />
 
-          <span class="absolute top-3 left-3 bg-white/92 dark:bg-[#111111]/88 backdrop-blur-sm text-[#111111] dark:text-white text-[10px] font-semibold uppercase tracking-[0.14em] px-2.5 py-1 rounded-xs">
-            {prenda.categoria}
-          </span>
-
-          {!isDisponible && (
-            <span class="absolute top-3 right-3 inline-flex items-center gap-1.5 bg-[#111111] text-white text-[10px] font-bold uppercase tracking-[0.16em] px-2.5 py-1 rounded-xs border border-white/15">
-              <span class="w-1.5 h-1.5 rounded-full bg-neutral-400" aria-hidden="true" />
-              Agotado
+            <span class="absolute top-3 left-3 bg-white/92 dark:bg-[#111111]/88 backdrop-blur-sm text-[#111111] dark:text-white text-[10px] font-semibold uppercase tracking-[0.14em] px-2.5 py-1 rounded-xs">
+              {prenda.categoria}
             </span>
+
+            {!isDisponible && (
+              <span class="absolute top-3 right-3 inline-flex items-center gap-1.5 bg-[#111111] text-white text-[10px] font-bold uppercase tracking-[0.16em] px-2.5 py-1 rounded-xs border border-white/15">
+                <span class="w-1.5 h-1.5 rounded-full bg-neutral-400" aria-hidden="true" />
+                Agotado
+              </span>
+            )}
+
+            {hasGallery && (
+              <>
+                <button
+                  type="button"
+                  data-gallery-prev
+                  aria-label="Foto anterior"
+                  class="absolute left-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-[#111111]/70 text-white backdrop-blur-sm inline-flex items-center justify-center hover:bg-[#84CC16] hover:text-[#111111] active:scale-95 transition-all cursor-pointer"
+                >
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6" />
+                  </svg>
+                </button>
+
+                <button
+                  type="button"
+                  data-gallery-next
+                  aria-label="Foto siguiente"
+                  class="absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-[#111111]/70 text-white backdrop-blur-sm inline-flex items-center justify-center hover:bg-[#84CC16] hover:text-[#111111] active:scale-95 transition-all cursor-pointer"
+                >
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6" />
+                  </svg>
+                </button>
+
+                <span
+                  data-gallery-caption
+                  class="absolute bottom-3 left-3 bg-[#111111]/80 backdrop-blur-sm text-white text-[11px] font-medium px-2.5 py-1 rounded-xs"
+                >
+                  {imagenes[0].etiqueta || `Foto 1 / ${imagenes.length}`}
+                </span>
+              </>
+            )}
+          </div>
+
+          <!-- Miniaturas seleccionables (colores / vistas adicionales) -->
+          {hasGallery && (
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+              {imagenes.map((img, idx) => (
+                <button
+                  type="button"
+                  data-gallery-thumb
+                  data-index={String(idx)}
+                  data-src={img.url}
+                  data-caption={img.etiqueta || `Foto ${idx + 1} / ${imagenes.length}`}
+                  aria-label={`Ver ${img.etiqueta || `foto ${idx + 1}`}`}
+                  aria-pressed={idx === 0 ? 'true' : 'false'}
+                  class:list={[
+                    'shrink-0 w-16 aspect-[3/4] rounded-xs overflow-hidden border-2 transition-all cursor-pointer bg-[#EFEFEF] dark:bg-[#1E1E22]',
+                    idx === 0
+                      ? 'border-[#84CC16] opacity-100'
+                      : 'border-transparent opacity-65 hover:opacity-100',
+                  ]}
+                >
+                  <img
+                    src={img.url}
+                    alt={img.etiqueta || `${prenda.nombre} vista ${idx + 1}`}
+                    width="120"
+                    height="160"
+                    loading="lazy"
+                    class="w-full h-full object-cover"
+                  />
+                </button>
+              ))}
+            </div>
           )}
         </div>
 
@@ -160,3 +234,47 @@ const whatsappUrl = buildPrendaWhatsAppUrl(
   <Footer />
 </Layout>
 
+<script>
+  const mainImg = document.querySelector<HTMLImageElement>('[data-gallery-main]');
+  const captionEl = document.querySelector<HTMLElement>('[data-gallery-caption]');
+  const prevBtn = document.querySelector<HTMLButtonElement>('[data-gallery-prev]');
+  const nextBtn = document.querySelector<HTMLButtonElement>('[data-gallery-next]');
+  const thumbs = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-gallery-thumb]')
+  );
+
+  if (mainImg && thumbs.length > 1) {
+    let currentIndex = 0;
+
+    const selectPhoto = (index: number) => {
+      const normalized = (index + thumbs.length) % thumbs.length;
+      currentIndex = normalized;
+      const activeThumb = thumbs[normalized];
+      const nextSrc = activeThumb.dataset.src;
+      const nextCaption = activeThumb.dataset.caption || '';
+
+      if (nextSrc) {
+        mainImg.src = nextSrc;
+      }
+      if (captionEl) {
+        captionEl.textContent = nextCaption;
+      }
+
+      thumbs.forEach((btn, idx) => {
+        const isActive = idx === normalized;
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        btn.classList.toggle('border-[#84CC16]', isActive);
+        btn.classList.toggle('opacity-100', isActive);
+        btn.classList.toggle('border-transparent', !isActive);
+        btn.classList.toggle('opacity-65', !isActive);
+      });
+    };
+
+    thumbs.forEach((btn, idx) => {
+      btn.addEventListener('click', () => selectPhoto(idx));
+    });
+
+    prevBtn?.addEventListener('click', () => selectPhoto(currentIndex - 1));
+    nextBtn?.addEventListener('click', () => selectPhoto(currentIndex + 1));
+  }
+</script>
